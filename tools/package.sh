@@ -17,7 +17,7 @@ GODOT=${GODOT:-$( (ls -t "$CORE"/../tools/godot/Godot_v*_linux.x86_64 "$ROOT"/..
 STRIP=${STRIP:-x86_64-w64-mingw32-strip}
 APP=$ROOT/target/app
 for f in katashiro_gd.dll yorishiro_spout_gd.dll yorishiro_cam.dll gd_keylogger.dll Yorishiro.exe \
-	yorishiro_tracking_gd_win.dll libncnn.dll onnxruntime.dll libstdc++-6.dll libgcc_s_seh-1.dll libwinpthread-1.dll; do
+	yorishiro_tracking_gd_win.dll libncnn.dll libstdc++-6.dll libgcc_s_seh-1.dll libwinpthread-1.dll; do
 	[ -f "$WIN/$f" ] || { echo "missing $WIN/$f"; exit 1; }
 done
 
@@ -28,6 +28,8 @@ rsync -a --delete "$ROOT/platform/" "$APP/platform/"
 A=$APP/addons
 # the core's Linux-only addons (PipeWire, v4l2 camera); the app checks for their classes
 rm -rf "$A/yorishiro_pipewire" "$A/virtualcamera"
+# the libraries are copied fresh: nothing left from an earlier build (onnxruntime.dll before tract)
+rm -rf "$A"/*/lib
 mkdir -p "$A/katashiro/lib" "$A/yorishiro_spout/lib" "$A/keylogger/lib" "$A/yorishiro_tracking/lib"
 cp "$ROOT/gdextension/katashiro.gdextension" "$A/katashiro/"
 cp "$ROOT/crates/spout-gd/addons/yorishiro_spout/yorishiro_spout.gdextension" "$A/yorishiro_spout/"
@@ -37,10 +39,10 @@ cp "$WIN/yorishiro_spout_gd.dll" "$A/yorishiro_spout/lib/yorishiro_spout_gd.x86_
 cp "$WIN/yorishiro_cam.dll" "$A/yorishiro_spout/lib/yorishiro-cam.dll"
 cp "$WIN/gd_keylogger.dll" "$A/keylogger/lib/libgd_keylogger.release.x86_64.dll"
 cp "$WIN/gd_keylogger.dll" "$A/keylogger/lib/libgd_keylogger.debug.x86_64.dll"
-# the tracking node (the core's YorishiroCore with Windows capture), ncnn, ONNX Runtime and the mingw C++ runtime
+# the tracking node (the core's YorishiroCore with Windows capture, its CPU path built in), ncnn and the mingw C++ runtime
 cp "$ROOT/gdextension/yorishiro_tracking.gdextension" "$A/yorishiro_tracking/"
 cp "$WIN/yorishiro_tracking_gd_win.dll" "$A/yorishiro_tracking/lib/yorishiro_tracking_gd.x86_64.dll"
-for f in libncnn.dll onnxruntime.dll libstdc++-6.dll libgcc_s_seh-1.dll libwinpthread-1.dll; do cp "$WIN/$f" "$A/yorishiro_tracking/lib/"; done
+for f in libncnn.dll libstdc++-6.dll libgcc_s_seh-1.dll libwinpthread-1.dll; do cp "$WIN/$f" "$A/yorishiro_tracking/lib/"; done
 "$STRIP" "$A"/*/lib/*.dll 2>/dev/null || true
 # the tracking models beside the app folder (the tracker looks in <app dir>/models): MODELS, default the core's
 # models/ in a checkout next to this one (they are not in git; a core release's models-v1 tarball has them)
@@ -76,7 +78,7 @@ cp "$CORE/app/LICENSE.txt" "$DIR/licenses/LICENSE.app.txt"
 cp "$CORE"/app/license/* "$DIR/licenses/" 2>/dev/null || true
 cp "$CORE/crates/keylogger-gd/LICENSE.md" "$DIR/licenses/LICENSE.keylogger.md"
 cp "$ROOT/crates/spout-gd/LICENSE" "$DIR/licenses/LICENSE.windows-outputs.txt"
-cp "$WIN/LICENSE.ncnn.txt" "$WIN/LICENSE.onnxruntime.txt" "$DIR/licenses/"
+cp "$WIN/LICENSE.ncnn.txt" "$DIR/licenses/"
 rm -f "$OUT/$NAME.zip"
 (cd "$OUT" && zip -qr "$NAME.zip" "$NAME")
 ls -la "$DIR" "$OUT/$NAME.zip"

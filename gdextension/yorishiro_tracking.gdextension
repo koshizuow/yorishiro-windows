@@ -10,7 +10,6 @@ windows.release.x86_64 = "res://addons/yorishiro_tracking/lib/yorishiro_tracking
 [dependencies]
 windows.x86_64 = {
 	"res://addons/yorishiro_tracking/lib/libncnn.dll": "",
-	"res://addons/yorishiro_tracking/lib/onnxruntime.dll": "",
 	"res://addons/yorishiro_tracking/lib/libstdc++-6.dll": "",
 	"res://addons/yorishiro_tracking/lib/libgcc_s_seh-1.dll": "",
 	"res://addons/yorishiro_tracking/lib/libwinpthread-1.dll": ""

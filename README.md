@@ -16,8 +16,8 @@ to a tag (now `v0.1.8.2`). This repository adds only the Windows parts:
   camera's switches in the camera panel, its automation options, and translations.
 - `gdextension/`: `.gdextension` files with the Windows library entries the core's lack.
 
-- `crates/tracking-gd-win`: the core's tracking node (YorishiroCore) with the Windows capture, ncnn for the GPU
-  and ONNX Runtime's Windows CPU build (`tools/fetch_onnxruntime.sh`).
+- `crates/tracking-gd-win`: the core's tracking node (YorishiroCore) with the Windows capture; ncnn for the GPU
+  and the eye model, tract (built in) for the rest on the CPU.
 
 ## Build
 

@@ -3,7 +3,7 @@
 # into target/win: this repo's crates, and Katashiro and the keylogger from the core (yorishiro submodule, by path,
 # nothing written into it). The tracking node needs ncnn built for Windows with the same mingw (posix threads):
 # NCNN_DIR, default ~/ncnn-win/install (ncnn 20261020, NCNN_VULKAN, NCNN_SIMPLEVK, shared, OpenMP off: ncnn's
-# SIMPLEOMP does not build with mingw). Then tools/fetch_onnxruntime.sh and tools/package.sh target/win.
+# SIMPLEOMP does not build with mingw). Then tools/package.sh target/win.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 T=x86_64-pc-windows-gnu
