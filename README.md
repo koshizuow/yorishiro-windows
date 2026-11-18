@@ -33,3 +33,16 @@ tools/package.sh target/win --app-only   # target/app only, to run with the Godo
 The core is never changed: `package.sh` copies its `app/` to `target/app` and adds `platform/`, the libraries,
 `override.cfg` (Direct3D 12 by default) and the Windows export preset. To move to a newer core, check out its tag in
 the submodule, rebuild and test.
+
+## Releases
+
+Packaged builds go up as releases on our Forgejo (private), tagged `v<core version>-w<n>` (`v0.1.9-w1`, the next
+Windows-only change `v0.1.9-w2`); a release's tag is never moved:
+
+```sh
+git tag -a v0.1.9-w1 -m "..." && git push origin v0.1.9-w1
+tools/package.sh target/win v0.1.9-w1
+tools/publish.sh v0.1.9-w1 target/release/yorishiro-v0.1.9-w1-x86_64.zip notes.md
+```
+
+`publish.sh` needs a Forgejo token with repository read and write in `~/.config/forgejo/token`.
