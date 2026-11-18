@@ -32,7 +32,7 @@ text = open(notes, encoding="utf-8").read() if notes else ""
 print(json.dumps({"tag_name": tag, "name": tag, "body": text, "draft": False, "prerelease": False}))
 EOF
 )
-id=$(api "$API/releases/tags/$TAG" 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])' || true)
+id=$(api "$API/releases/tags/$TAG" 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])' 2>/dev/null || true)
 if [ -z "$id" ]; then
 	id=$(api -X POST -H "Content-Type: application/json" -d "$body" "$API/releases" \
 		| python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
