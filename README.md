@@ -2,7 +2,7 @@
 
 The Windows build of [Yorishiro](https://github.com/koshizuow/yorishiro), for our own machines only: it is not
 released or supported. The core stays Linux-first and is used here unchanged, as the `yorishiro` submodule pinned
-to a tag (now `v0.1.8.2`). This repository adds only the Windows parts:
+to a tag (now `v0.1.8.3`). This repository adds only the Windows parts:
 
 - `crates/spout-gd`: Spout2 output (Direct3D 11, the GPU path under Direct3D 12) and the app side of the virtual
   camera, and the NVIDIA high performance mode (`src/nvprofile.rs`: a driver profile through NVAPI that keeps the
