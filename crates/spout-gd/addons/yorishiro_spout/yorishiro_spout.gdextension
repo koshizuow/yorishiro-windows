@@ -1,0 +1,11 @@
+[configuration]
+entry_symbol = "gdext_rust_init"
+compatibility_minimum = 4.7
+reloadable = false
+
+[libraries]
+windows.debug.x86_64 = "res://addons/yorishiro_spout/lib/yorishiro_spout_gd.x86_64.dll"
+windows.release.x86_64 = "res://addons/yorishiro_spout/lib/yorishiro_spout_gd.x86_64.dll"
+
+[dependencies]
+windows.x86_64 = { "res://addons/yorishiro_spout/lib/yorishiro-cam.dll": "" }

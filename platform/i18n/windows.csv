@@ -1,0 +1,10 @@
+keys,en,zh_TW,ja
+"Send the stage to OBS (Spout2, transparent)","Send the stage to OBS (Spout2, transparent)",把舞台傳到 OBS（Spout2，透明背景）,ステージを OBS に送る（Spout2、透過）
+"In OBS add a ""Spout2 Capture"" source (obs-spout2 plugin) and pick Yorishiro. Only the stage is sent, without buttons or settings.","In OBS add a ""Spout2 Capture"" source (obs-spout2 plugin) and pick Yorishiro. Only the stage is sent, without buttons or settings.",在 OBS 新增「Spout2 Capture」來源（obs-spout2 外掛），選 Yorishiro。只會傳舞台，不含按鈕和設定。,OBS で「Spout2 Capture」ソース（obs-spout2 プラグイン）を追加して Yorishiro を選んでください。送られるのはステージだけで、ボタンや設定は含まれません。
+The Spout2 output is not built (addons/yorishiro_spout).,The Spout2 output is not built (addons/yorishiro_spout).,Spout2 輸出還沒建置（addons/yorishiro_spout）。,Spout2 出力がビルドされていません（addons/yorishiro_spout）。
+Reading the stage back failed (%s).,Reading the stage back failed (%s).,讀取舞台畫面失敗（%s）。,ステージの読み出しに失敗しました（%s）。
+"Sending to OBS as ""%s"" (%s)","Sending to OBS as ""%s"" (%s)",以「%s」傳到 OBS（%s）,「%s」として OBS に送信中（%s）
+"Virtual camera (""Yorishiro"" in camera lists)","Virtual camera (""Yorishiro"" in camera lists)",虛擬攝影機（攝影機清單裡的「Yorishiro」）,仮想カメラ（カメラ一覧の「Yorishiro」）
+"Discord, Zoom, browsers and OBS can pick Yorishiro as a camera. Programs that keep transparency get it, others show green behind the model.","Discord, Zoom, browsers and OBS can pick Yorishiro as a camera. Programs that keep transparency get it, others show green behind the model.",Discord、Zoom、瀏覽器和 OBS 都能選 Yorishiro 當攝影機。支援透明的程式會保留透明背景，其他程式會在模型後面顯示綠色。,Discord、Zoom、ブラウザ、OBS で Yorishiro をカメラとして選べます。透過に対応したソフトでは背景が透明になり、それ以外ではモデルの後ろが緑になります。
+"A program is showing the ""%s"" camera.","A program is showing the ""%s"" camera.",有程式正在顯示「%s」攝影機。,ソフトが「%s」カメラを表示しています。
+"Pick ""%s"" as the camera in OBS, Discord, Zoom or the browser.","Pick ""%s"" as the camera in OBS, Discord, Zoom or the browser.",在 OBS、Discord、Zoom 或瀏覽器裡選「%s」當攝影機。,OBS、Discord、Zoom、ブラウザで「%s」をカメラとして選んでください。

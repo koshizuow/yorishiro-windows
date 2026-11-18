@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = [
+	"crates/spout-gd",
+	"crates/vcam-win",
+	"crates/launcher-win",
+	"crates/camera-win",
+]
+# the core (submodule) is its own workspace; its crates are built from there or used by path
+exclude = ["yorishiro"]
+
+[profile.release]
+debug = 1
+
+[profile.release.package.yorishiro-cam]
+strip = "symbols"

@@ -1,0 +1,68 @@
+#!/bin/bash
+# Builds the Windows app from the core (the yorishiro submodule, at its pinned tag) and this repo's Windows parts,
+# without changing the core: its app/ is copied to target/app, then platform/ (lib/platform.gd loads it), the Windows
+# libraries and their .gdextension files, override.cfg (Direct3D 12) and the Windows export preset go in.
+#   tools/package.sh WINDIR [version]    a release folder and zip in target/release (exported .exe + .pck)
+#   tools/package.sh WINDIR --app-only   only target/app, to run the project with the Godot editor (tests)
+# WINDIR holds the x86_64-pc-windows-gnu builds (tools/build.sh): katashiro_gd.dll yorishiro_spout_gd.dll
+# yorishiro_cam.dll gd_keylogger.dll Yorishiro.exe
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+CORE=$ROOT/yorishiro
+WIN=${1:?WINDIR with the Windows builds}
+MODE=${2:-}
+VERSION=$(git -C "$CORE" describe --tags --always)-windows-$(git -C "$ROOT" describe --tags --always --dirty)
+[ "$MODE" = "--app-only" ] || VERSION=${MODE:-$VERSION}
+GODOT=${GODOT:-$(ls -t "$CORE"/../tools/godot/Godot_v*_linux.x86_64 "$ROOT"/../tools/godot/Godot_v*_linux.x86_64 2>/dev/null | head -1)}
+STRIP=${STRIP:-x86_64-w64-mingw32-strip}
+APP=$ROOT/target/app
+for f in katashiro_gd.dll yorishiro_spout_gd.dll yorishiro_cam.dll gd_keylogger.dll Yorishiro.exe; do
+	[ -f "$WIN/$f" ] || { echo "missing $WIN/$f"; exit 1; }
+done
+
+# the core's app, then the Windows layer
+mkdir -p "$APP"
+rsync -a --delete --exclude .godot --exclude userdata --exclude bin --exclude 'addons/*/lib' "$CORE/app/" "$APP/"
+rsync -a --delete "$ROOT/platform/" "$APP/platform/"
+A=$APP/addons
+mkdir -p "$A/katashiro/lib" "$A/yorishiro_spout/lib" "$A/keylogger/lib"
+cp "$ROOT/gdextension/katashiro.gdextension" "$A/katashiro/"
+cp "$ROOT/crates/spout-gd/addons/yorishiro_spout/yorishiro_spout.gdextension" "$A/yorishiro_spout/"
+cp "$CORE/crates/keylogger-gd/addons/keylogger/keylogger.gdextension" "$A/keylogger/"
+cp "$WIN/katashiro_gd.dll" "$A/katashiro/lib/katashiro_gd.x86_64.dll"
+cp "$WIN/yorishiro_spout_gd.dll" "$A/yorishiro_spout/lib/yorishiro_spout_gd.x86_64.dll"
+cp "$WIN/yorishiro_cam.dll" "$A/yorishiro_spout/lib/yorishiro-cam.dll"
+cp "$WIN/gd_keylogger.dll" "$A/keylogger/lib/libgd_keylogger.release.x86_64.dll"
+cp "$WIN/gd_keylogger.dll" "$A/keylogger/lib/libgd_keylogger.debug.x86_64.dll"
+"$STRIP" "$A"/*/lib/*.dll 2>/dev/null || true
+printf '[rendering]\n\nrendering_device/driver.windows="d3d12"\n' > "$APP/override.cfg"
+cp "$ROOT/tools/export_presets.cfg" "$APP/export_presets.cfg"
+sed -i "s/^config\/version=.*/config\/version=\"${VERSION#v}\"/" "$APP/project.godot"
+# the first import makes .godot and the platform translations (i18n/windows.csv)
+"$GODOT" --headless --path "$APP" --import > "$ROOT/target/import.log" 2>&1 || true
+[ -f "$APP/platform/i18n/windows.zh_TW.translation" ] || { echo "the platform translations were not made"; tail -20 "$ROOT/target/import.log"; exit 1; }
+if [ "$MODE" = "--app-only" ]; then
+	echo "app in $APP ($VERSION)"
+	exit 0
+fi
+
+OUT=$ROOT/target/release
+NAME=yorishiro-$VERSION-x86_64
+DIR=$OUT/$NAME
+rm -rf "${DIR:?}"
+mkdir -p "$DIR"
+"$GODOT" --headless --path "$APP" --export-release windows "$DIR/yorishiro-app.exe" > "$OUT/export-windows.log" 2>&1 \
+	|| { tail -20 "$OUT/export-windows.log"; exit 1; }
+[ -f "$DIR/yorishiro-app.pck" ] || { echo "no .pck exported"; tail -20 "$OUT/export-windows.log"; exit 1; }
+cp "$WIN/Yorishiro.exe" "$DIR/Yorishiro.exe"
+"$STRIP" "$DIR"/*.dll "$DIR/Yorishiro.exe" 2>/dev/null || true
+mkdir -p "$DIR/licenses"
+cp "$CORE/NOTICE" "$DIR/"
+cp "$ROOT/README.md" "$DIR/README.txt"
+cp "$CORE/app/LICENSE.txt" "$DIR/licenses/LICENSE.app.txt"
+cp "$CORE"/app/license/* "$DIR/licenses/" 2>/dev/null || true
+cp "$CORE/crates/keylogger-gd/LICENSE.md" "$DIR/licenses/LICENSE.keylogger.md"
+cp "$ROOT/crates/spout-gd/LICENSE" "$DIR/licenses/LICENSE.windows-outputs.txt"
+rm -f "$OUT/$NAME.zip"
+(cd "$OUT" && zip -qr "$NAME.zip" "$NAME")
+ls -la "$DIR" "$OUT/$NAME.zip"

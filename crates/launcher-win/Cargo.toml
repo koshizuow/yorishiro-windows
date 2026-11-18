@@ -1,0 +1,11 @@
+[package]
+name = "yorishiro-launcher"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Yorishiro.exe on Windows: picks the app copy (--instance), gives it its own settings folder and starts the app"
+publish = false
+
+[[bin]]
+name = "Yorishiro"
+path = "src/main.rs"

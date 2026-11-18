@@ -1,0 +1,3 @@
+[submodule "yorishiro"]
+	path = yorishiro
+	url = https://github.com/koshizuow/yorishiro.git

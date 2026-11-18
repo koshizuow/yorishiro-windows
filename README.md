@@ -1,0 +1,34 @@
+# Yorishiro for Windows (internal)
+
+The Windows build of [Yorishiro](https://github.com/koshizuow/yorishiro), for our own machines only: it is not
+released or supported. The core stays Linux-first and is used here unchanged, as the `yorishiro` submodule pinned
+to a tag (now `v0.1.8.1`). This repository adds only the Windows parts:
+
+- `crates/spout-gd`: Spout2 output (Direct3D 11, the GPU path under Direct3D 12) and the app side of the virtual
+  camera, and the NVIDIA high performance mode (`src/nvprofile.rs`: a driver profile through NVAPI that keeps the
+  GPU's clock up while the app runs; the core shows its switch when the class is there).
+- `crates/vcam-win`: the virtual camera, a DirectShow source DLL ("Yorishiro", "Yorishiro 2"), registered per user.
+- `crates/launcher-win`: `Yorishiro.exe`, one settings folder per copy of the app.
+- `crates/camera-win`: webcam capture (Media Foundation, and DirectShow for virtual cameras) for the core's tracker,
+  with test tools in `examples/`: `track_camera` (the core on a camera or a recording), `vcam_play` (plays a
+  recording into the virtual camera at its timestamps).
+- `platform/`: the platform layer the core loads (`lib/platform.gd` there): the Spout2 output and the virtual
+  camera's switches in the camera panel, its automation options, and translations.
+- `gdextension/`: `.gdextension` files with the Windows library entries the core's lack.
+
+Not yet: webcam tracking inside the app (needs small core changes for the next tag).
+
+## Build
+
+On Linux, with the mingw toolchain and Rust's `x86_64-pc-windows-gnu` target:
+
+```sh
+git submodule update --init
+tools/build.sh                       # target/win: the DLLs and Yorishiro.exe
+tools/package.sh target/win          # target/release: the exported app as a folder and a zip
+tools/package.sh target/win --app-only   # target/app only, to run with the Godot editor for tests
+```
+
+The core is never changed: `package.sh` copies its `app/` to `target/app` and adds `platform/`, the libraries,
+`override.cfg` (Direct3D 12 by default) and the Windows export preset. To move to a newer core, check out its tag in
+the submodule, rebuild and test.
