@@ -2,7 +2,7 @@
 
 The Windows build of [Yorishiro](https://github.com/koshizuow/yorishiro), for our own machines only: it is not
 released or supported. The core stays Linux-first and is used here unchanged, as the `yorishiro` submodule pinned
-to a tag (now `v0.1.8.1`). This repository adds only the Windows parts:
+to a tag (now `v0.1.8.2`). This repository adds only the Windows parts:
 
 - `crates/spout-gd`: Spout2 output (Direct3D 11, the GPU path under Direct3D 12) and the app side of the virtual
   camera, and the NVIDIA high performance mode (`src/nvprofile.rs`: a driver profile through NVAPI that keeps the
@@ -16,7 +16,8 @@ to a tag (now `v0.1.8.1`). This repository adds only the Windows parts:
   camera's switches in the camera panel, its automation options, and translations.
 - `gdextension/`: `.gdextension` files with the Windows library entries the core's lack.
 
-Not yet: webcam tracking inside the app (needs small core changes for the next tag).
+- `crates/tracking-gd-win`: the core's tracking node (YorishiroCore) with the Windows capture, ncnn for the GPU
+  and ONNX Runtime's Windows CPU build (`tools/fetch_onnxruntime.sh`).
 
 ## Build
 
