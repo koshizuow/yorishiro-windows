@@ -86,9 +86,11 @@ fn main() {
             let _ = l.flush();
         }
         for (file, at) in &list {
-            let f = image::open(file).unwrap().to_rgba8();
+            // the camera stretches what it is given to 16:9: fit each picture into 1920 x 1080 keeping its shape, black
+            // around it (tall phone videos and 4:3 ones stay undistorted; track_camera's FIT=1920x1080 does the same)
+            let f = letterbox(&image::open(file).unwrap().to_rgba8(), proto::MAX_W as u32, proto::MAX_H as u32);
             let (w, h) = f.dimensions();
-            let (ow, oh) = (w.min(proto::MAX_W as u32), h.min(proto::MAX_H as u32));
+            let (ow, oh) = (w, h);
             let due = Duration::from_millis(*at);
             match due.checked_sub(start.elapsed()) {
                 Some(wait) => std::thread::sleep(wait),
@@ -113,4 +115,18 @@ fn main() {
             break;
         }
     }
+}
+
+/// The picture scaled to fit w x h (bilinear), centred on black
+#[cfg(windows)]
+fn letterbox(img: &image::RgbaImage, w: u32, h: u32) -> image::RgbaImage {
+    if img.dimensions() == (w, h) {
+        return img.clone();
+    }
+    let k = (w as f64 / img.width() as f64).min(h as f64 / img.height() as f64);
+    let (sw, sh) = (((img.width() as f64 * k).round() as u32).max(1), ((img.height() as f64 * k).round() as u32).max(1));
+    let small = image::imageops::resize(img, sw, sh, image::imageops::FilterType::Triangle);
+    let mut out = image::RgbaImage::from_pixel(w, h, image::Rgba([0, 0, 0, 255]));
+    image::imageops::overlay(&mut out, &small, ((w - sw) / 2) as i64, ((h - sh) / 2) as i64);
+    out
 }
