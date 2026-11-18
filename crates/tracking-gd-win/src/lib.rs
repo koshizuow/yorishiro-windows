@@ -13,6 +13,12 @@ unsafe impl ExtensionLibrary for WindowsTracking {
             set_capture(Capture { open, first_free, names: camera_win::names });
         }
     }
+
+    fn on_stage_deinit(stage: InitStage) {
+        if stage == InitStage::Scene {
+            yorishiro_tracking_gd::release_gpu();
+        }
+    }
 }
 
 struct Cam(camera_win::Camera);
