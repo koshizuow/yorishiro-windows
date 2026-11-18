@@ -9,11 +9,11 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 CORE=$ROOT/yorishiro
-WIN=${1:?WINDIR with the Windows builds}
+WIN=$(realpath "${1:?WINDIR with the Windows builds}")
 MODE=${2:-}
 VERSION=$(git -C "$CORE" describe --tags --always)-windows-$(git -C "$ROOT" describe --tags --always --dirty)
 [ "$MODE" = "--app-only" ] || VERSION=${MODE:-$VERSION}
-GODOT=${GODOT:-$(ls -t "$CORE"/../tools/godot/Godot_v*_linux.x86_64 "$ROOT"/../tools/godot/Godot_v*_linux.x86_64 2>/dev/null | head -1)}
+GODOT=${GODOT:-$( (ls -t "$CORE"/../tools/godot/Godot_v*_linux.x86_64 "$ROOT"/../tools/godot/Godot_v*_linux.x86_64 2>/dev/null || true) | head -1)}
 STRIP=${STRIP:-x86_64-w64-mingw32-strip}
 APP=$ROOT/target/app
 for f in katashiro_gd.dll yorishiro_spout_gd.dll yorishiro_cam.dll gd_keylogger.dll Yorishiro.exe; do
@@ -25,6 +25,8 @@ mkdir -p "$APP"
 rsync -a --delete --exclude .godot --exclude userdata --exclude bin --exclude 'addons/*/lib' "$CORE/app/" "$APP/"
 rsync -a --delete "$ROOT/platform/" "$APP/platform/"
 A=$APP/addons
+# the core's Linux-only addons (tracking core, PipeWire, v4l2 camera); the app checks for their classes
+rm -rf "$A/yorishiro_tracking" "$A/yorishiro_pipewire" "$A/virtualcamera"
 mkdir -p "$A/katashiro/lib" "$A/yorishiro_spout/lib" "$A/keylogger/lib"
 cp "$ROOT/gdextension/katashiro.gdextension" "$A/katashiro/"
 cp "$ROOT/crates/spout-gd/addons/yorishiro_spout/yorishiro_spout.gdextension" "$A/yorishiro_spout/"
