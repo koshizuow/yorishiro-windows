@@ -47,13 +47,14 @@ fn main() {
         return;
     }
 
-    let mut list: Vec<(std::path::PathBuf, u64)> = vec![]; // (frame file, ms from the loop's start)
+    let mut list: Vec<(std::path::PathBuf, u64, String, usize)> = vec![]; // (frame file, ms from the loop's start, recording, frame)
     let mut offset = 0u64;
     for dir in &dirs {
         let meta: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(dir.join("meta.json")).unwrap()).unwrap();
         let times: Vec<u64> = meta["timestamps_ms"].as_array().unwrap().iter().map(|v| v.as_u64().unwrap()).collect();
         for (i, t) in times.iter().enumerate() {
-            list.push((dir.join(format!("frames/{i:05}.jpg")), offset + t - times[0]));
+            let rec = dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            list.push((dir.join(format!("frames/{i:05}.jpg")), offset + t - times[0], rec, i));
         }
         println!("{}: {} frames, {:.1} s from {:.1} s", dir.display(), times.len(), (times[times.len() - 1] - times[0]) as f64 / 1000.0,
                  offset as f64 / 1000.0);
@@ -75,6 +76,13 @@ fn main() {
     }
     hd.magic().store(proto::MAGIC, Ordering::Release);
     let mut lp = 0;
+    // VCAM_PLAY_FRAMES=<file>: every frame as it went out (Unix ms, loop, recording, frame), for exact alignment
+    let mut frames_log = std::env::var("VCAM_PLAY_FRAMES").ok().map(|p| {
+        let mut f = std::io::BufWriter::new(std::fs::File::create(p).unwrap());
+        use std::io::Write;
+        let _ = writeln!(f, "unix_ms,loop,recording,frame");
+        f
+    });
     // VCAM_PLAY_LOG=<file>: each loop's start (Unix ms), to line the recordings up with what readers logged
     let mut log = std::env::var("VCAM_PLAY_LOG").ok().map(|p| std::fs::OpenOptions::new().create(true).append(true).open(p).unwrap());
     loop {
@@ -85,7 +93,7 @@ fn main() {
             let _ = writeln!(l, "{now} loop {} {}", lp + 1, a[1]);
             let _ = l.flush();
         }
-        for (file, at) in &list {
+        for (file, at, rec, index) in &list {
             // the camera stretches what it is given to 16:9: fit each picture into 1920 x 1080 keeping its shape, black
             // around it (tall phone videos and 4:3 ones stay undistorted; track_camera's FIT=1920x1080 does the same)
             let f = letterbox(&image::open(file).unwrap().to_rgba8(), proto::MAX_W as u32, proto::MAX_H as u32);
@@ -108,8 +116,17 @@ fn main() {
             }
             hd.seq().fetch_add(1, Ordering::AcqRel);
             hd.frame_tick().store(unsafe { GetTickCount64() }, Ordering::Release);
+            if let Some(f) = frames_log.as_mut() {
+                use std::io::Write;
+                let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis();
+                let _ = writeln!(f, "{now},{},{rec},{index}", lp + 1);
+            }
         }
         lp += 1;
+        if let Some(f) = frames_log.as_mut() {
+            use std::io::Write;
+            let _ = f.flush();
+        }
         println!("loop {lp} done in {:.1} s ({late} frames late so far)", start.elapsed().as_secs_f64());
         if loops != 0 && lp >= loops {
             break;
