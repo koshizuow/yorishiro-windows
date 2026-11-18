@@ -16,7 +16,8 @@ VERSION=$(git -C "$CORE" describe --tags --always)-windows-$(git -C "$ROOT" desc
 GODOT=${GODOT:-$( (ls -t "$CORE"/../tools/godot/Godot_v*_linux.x86_64 "$ROOT"/../tools/godot/Godot_v*_linux.x86_64 2>/dev/null || true) | head -1)}
 STRIP=${STRIP:-x86_64-w64-mingw32-strip}
 APP=$ROOT/target/app
-for f in katashiro_gd.dll yorishiro_spout_gd.dll yorishiro_cam.dll gd_keylogger.dll Yorishiro.exe; do
+for f in katashiro_gd.dll yorishiro_spout_gd.dll yorishiro_cam.dll gd_keylogger.dll Yorishiro.exe \
+	yorishiro_tracking_gd_win.dll libncnn.dll onnxruntime.dll libstdc++-6.dll libgcc_s_seh-1.dll libwinpthread-1.dll; do
 	[ -f "$WIN/$f" ] || { echo "missing $WIN/$f"; exit 1; }
 done
 
@@ -25,9 +26,9 @@ mkdir -p "$APP"
 rsync -a --delete --exclude .godot --exclude userdata --exclude bin --exclude 'addons/*/lib' "$CORE/app/" "$APP/"
 rsync -a --delete "$ROOT/platform/" "$APP/platform/"
 A=$APP/addons
-# the core's Linux-only addons (tracking core, PipeWire, v4l2 camera); the app checks for their classes
-rm -rf "$A/yorishiro_tracking" "$A/yorishiro_pipewire" "$A/virtualcamera"
-mkdir -p "$A/katashiro/lib" "$A/yorishiro_spout/lib" "$A/keylogger/lib"
+# the core's Linux-only addons (PipeWire, v4l2 camera); the app checks for their classes
+rm -rf "$A/yorishiro_pipewire" "$A/virtualcamera"
+mkdir -p "$A/katashiro/lib" "$A/yorishiro_spout/lib" "$A/keylogger/lib" "$A/yorishiro_tracking/lib"
 cp "$ROOT/gdextension/katashiro.gdextension" "$A/katashiro/"
 cp "$ROOT/crates/spout-gd/addons/yorishiro_spout/yorishiro_spout.gdextension" "$A/yorishiro_spout/"
 cp "$CORE/crates/keylogger-gd/addons/keylogger/keylogger.gdextension" "$A/keylogger/"
@@ -36,7 +37,16 @@ cp "$WIN/yorishiro_spout_gd.dll" "$A/yorishiro_spout/lib/yorishiro_spout_gd.x86_
 cp "$WIN/yorishiro_cam.dll" "$A/yorishiro_spout/lib/yorishiro-cam.dll"
 cp "$WIN/gd_keylogger.dll" "$A/keylogger/lib/libgd_keylogger.release.x86_64.dll"
 cp "$WIN/gd_keylogger.dll" "$A/keylogger/lib/libgd_keylogger.debug.x86_64.dll"
+# the tracking node (the core's YorishiroCore with Windows capture), ncnn, ONNX Runtime and the mingw C++ runtime
+cp "$ROOT/gdextension/yorishiro_tracking.gdextension" "$A/yorishiro_tracking/"
+cp "$WIN/yorishiro_tracking_gd_win.dll" "$A/yorishiro_tracking/lib/yorishiro_tracking_gd.x86_64.dll"
+for f in libncnn.dll onnxruntime.dll libstdc++-6.dll libgcc_s_seh-1.dll libwinpthread-1.dll; do cp "$WIN/$f" "$A/yorishiro_tracking/lib/"; done
 "$STRIP" "$A"/*/lib/*.dll 2>/dev/null || true
+# the tracking models beside the app folder (the tracker looks in <app dir>/models): MODELS, default the core's
+# models/ in a checkout next to this one (they are not in git; a core release's models-v1 tarball has them)
+MODELS=${MODELS:-$ROOT/../yorishiro/models}
+[ -d "$MODELS/mediapipe" ] || { echo "no tracking models in $MODELS (set MODELS)"; exit 1; }
+rsync -a --delete --exclude research "$MODELS/" "$ROOT/target/models/"
 printf '[rendering]\n\nrendering_device/driver.windows="d3d12"\n' > "$APP/override.cfg"
 cp "$ROOT/tools/export_presets.cfg" "$APP/export_presets.cfg"
 sed -i "s/^config\/version=.*/config\/version=\"${VERSION#v}\"/" "$APP/project.godot"
@@ -57,6 +67,7 @@ mkdir -p "$DIR"
 	|| { tail -20 "$OUT/export-windows.log"; exit 1; }
 [ -f "$DIR/yorishiro-app.pck" ] || { echo "no .pck exported"; tail -20 "$OUT/export-windows.log"; exit 1; }
 cp "$WIN/Yorishiro.exe" "$DIR/Yorishiro.exe"
+rsync -a "$ROOT/target/models/" "$DIR/models/"
 "$STRIP" "$DIR"/*.dll "$DIR/Yorishiro.exe" 2>/dev/null || true
 mkdir -p "$DIR/licenses"
 cp "$CORE/NOTICE" "$DIR/"
@@ -65,6 +76,7 @@ cp "$CORE/app/LICENSE.txt" "$DIR/licenses/LICENSE.app.txt"
 cp "$CORE"/app/license/* "$DIR/licenses/" 2>/dev/null || true
 cp "$CORE/crates/keylogger-gd/LICENSE.md" "$DIR/licenses/LICENSE.keylogger.md"
 cp "$ROOT/crates/spout-gd/LICENSE" "$DIR/licenses/LICENSE.windows-outputs.txt"
+cp "$WIN/LICENSE.ncnn.txt" "$WIN/LICENSE.onnxruntime.txt" "$DIR/licenses/"
 rm -f "$OUT/$NAME.zip"
 (cd "$OUT" && zip -qr "$NAME.zip" "$NAME")
 ls -la "$DIR" "$OUT/$NAME.zip"

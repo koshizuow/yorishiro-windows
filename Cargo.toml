@@ -5,6 +5,7 @@ members = [
 	"crates/vcam-win",
 	"crates/launcher-win",
 	"crates/camera-win",
+	"crates/tracking-gd-win",
 ]
 # the core (submodule) is its own workspace; its crates are built from there or used by path
 exclude = ["yorishiro"]

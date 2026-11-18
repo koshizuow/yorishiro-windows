@@ -1,0 +1,20 @@
+[package]
+name = "yorishiro-tracking-gd-win"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "The core's tracking node (YorishiroCore) for Windows: the core's crate with Windows webcam capture"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+godot = "0.5.4"
+yorishiro-tracking-gd = { path = "../../yorishiro/crates/tracking-gd", default-features = false }
+camera-win = { path = "../camera-win" }
+yorishiro-tracking = { path = "../../yorishiro/crates/tracking" }
+
+[features]
+# ncnn with Vulkan for the GPU path (NCNN_DIR: ncnn built for Windows)
+ncnn = ["yorishiro-tracking-gd/ncnn"]
