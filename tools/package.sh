@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds the Windows app from the core (the yorishiro submodule, at its pinned tag) and this repo's Windows parts,
 # without changing the core: its app/ is copied to target/app, then platform/ (lib/platform.gd loads it), the Windows
-# libraries and their .gdextension files, override.cfg (Direct3D 12) and the Windows export preset go in.
+# libraries and their .gdextension files, Direct3D 12 in project.godot and the Windows export preset go in.
 #   tools/package.sh WINDIR [version]    a release folder and zip in target/release (exported .exe + .pck)
 #   tools/package.sh WINDIR --app-only   only target/app, to run the project with the Godot editor (tests)
 # WINDIR holds the x86_64-pc-windows-gnu builds (tools/build.sh): katashiro_gd.dll yorishiro_spout_gd.dll
@@ -65,7 +65,10 @@ cp "$LIN/core/release/libyorishiro_tracking_gd.so" "$A/yorishiro_tracking/lib/li
 MODELS=${MODELS:-$ROOT/../yorishiro/models}
 [ -d "$MODELS/mediapipe" ] || { echo "no tracking models in $MODELS (set MODELS)"; exit 1; }
 rsync -a --delete --exclude research "$MODELS/" "$ROOT/target/models/"
-printf '[rendering]\n\nrendering_device/driver.windows="d3d12"\n' > "$APP/override.cfg"
+# Direct3D 12 (Spout's GPU path needs it), in project.godot itself: the export leaves override.cfg out of the .pck, so
+# v0.1.9.1-w1 and earlier ran on Vulkan
+rm -f "$APP/override.cfg"
+sed -i 's/^\[rendering\]$/[rendering]\n\nrendering_device\/driver.windows="d3d12"/' "$APP/project.godot"
 cp "$ROOT/tools/export_presets.cfg" "$APP/export_presets.cfg"
 sed -i "s/^config\/version=.*/config\/version=\"${VERSION#v}\"/" "$APP/project.godot"
 # the first import makes .godot and the platform translations (i18n/windows.csv)
