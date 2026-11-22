@@ -4,6 +4,9 @@ compatibility_minimum = 4.7
 reloadable = false
 
 [libraries]
+# Linux: only for the editor that imports and exports on Linux (tools/package.sh), not shipped
+linux.debug.x86_64 = "res://addons/yorishiro_tracking/lib/libyorishiro_tracking_gd.x86_64.so"
+linux.release.x86_64 = "res://addons/yorishiro_tracking/lib/libyorishiro_tracking_gd.x86_64.so"
 windows.debug.x86_64 = "res://addons/yorishiro_tracking/lib/yorishiro_tracking_gd.x86_64.dll"
 windows.release.x86_64 = "res://addons/yorishiro_tracking/lib/yorishiro_tracking_gd.x86_64.dll"
 

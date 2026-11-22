@@ -44,6 +44,22 @@ cp "$ROOT/gdextension/yorishiro_tracking.gdextension" "$A/yorishiro_tracking/"
 cp "$WIN/yorishiro_tracking_gd_win.dll" "$A/yorishiro_tracking/lib/yorishiro_tracking_gd.x86_64.dll"
 for f in libncnn.dll libstdc++-6.dll libgcc_s_seh-1.dll libwinpthread-1.dll; do cp "$WIN/$f" "$A/yorishiro_tracking/lib/"; done
 "$STRIP" "$A"/*/lib/*.dll 2>/dev/null || true
+# The import and the export run the Linux editor, which cannot load the DLLs above. Without the extensions' classes
+# every script that names one (GlobalInput, Katashiro*, YorishiroCore) fails to parse, and turning the scenes into
+# binary then drops each connection from a signal such a script declares: the hotkey nodes' activate/deactivate
+# were gone, so no hotkey did anything (v0.1.9-w1). Linux builds of the same sources (tracking without ncnn: only
+# its classes are needed) go beside the DLLs; the Windows export takes only the windows entries.
+LIN=$ROOT/target/linux-export
+STAMP=$(git -C "$CORE" rev-parse HEAD)
+if [ "$(cat "$LIN/stamp" 2>/dev/null)" != "$STAMP" ]; then
+	cargo build --release --manifest-path "$CORE/Cargo.toml" -p katashiro-gd -p yorishiro-tracking-gd --target-dir "$LIN/core"
+	cargo build --release --manifest-path "$CORE/crates/keylogger-gd/Cargo.toml" --target-dir "$LIN/keylogger"
+	echo "$STAMP" > "$LIN/stamp"
+fi
+cp "$LIN/core/release/libkatashiro_gd.so" "$A/katashiro/lib/libkatashiro_gd.release.x86_64.so"
+cp "$LIN/keylogger/release/libgd_keylogger.so" "$A/keylogger/lib/libgd_keylogger.release.x86_64.so"
+cp "$LIN/keylogger/release/libgd_keylogger.so" "$A/keylogger/lib/libgd_keylogger.debug.x86_64.so"
+cp "$LIN/core/release/libyorishiro_tracking_gd.so" "$A/yorishiro_tracking/lib/libyorishiro_tracking_gd.x86_64.so"
 # the tracking models beside the app folder (the tracker looks in <app dir>/models): MODELS, default the core's
 # models/ in a checkout next to this one (they are not in git; a core release's models-v1 tarball has them)
 MODELS=${MODELS:-$ROOT/../yorishiro/models}
@@ -65,6 +81,9 @@ NAME=yorishiro-$VERSION-x86_64
 DIR=$OUT/$NAME
 rm -rf "${DIR:?}"
 mkdir -p "$DIR"
+# scenes converted by an earlier export are reused while their source is unchanged, even when they were converted
+# without the extensions' classes; convert everything again
+rm -rf "$APP/.godot/exported"
 "$GODOT" --headless --path "$APP" --export-release windows "$DIR/yorishiro-app.exe" > "$OUT/export-windows.log" 2>&1 \
 	|| { tail -20 "$OUT/export-windows.log"; exit 1; }
 [ -f "$DIR/yorishiro-app.pck" ] || { echo "no .pck exported"; tail -20 "$OUT/export-windows.log"; exit 1; }
