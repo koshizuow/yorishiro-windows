@@ -1,7 +1,7 @@
-# Yorishiro for Windows (internal)
+# Yorishiro for Windows
 
-The Windows build of [Yorishiro](https://github.com/koshizuow/yorishiro), for our own machines only: it is not
-released or supported. The core stays Linux-first and is used here unchanged, as the `yorishiro` submodule pinned
+The Windows build of [Yorishiro](https://github.com/koshizuow/yorishiro), source only: no Windows builds are
+released here and it is not supported; we build it for our own machines. The core stays Linux-first and is used here unchanged, as the `yorishiro` submodule pinned
 to a tag (now `v0.1.9.1.1`). This repository adds only the Windows parts:
 
 - `crates/spout-gd`: Spout2 output (Direct3D 11, the GPU path under Direct3D 12) and the app side of the virtual
@@ -38,3 +38,8 @@ the submodule, rebuild and test.
 
 None: this repository builds the app for our own machines and is not released or supported. Internal builds are
 tagged `v<core version>-w<n>` (`v0.1.9-w1`, the next Windows-only change `v0.1.9-w2`); a tag is never moved.
+
+## License
+
+Apache License 2.0 ([LICENSE](LICENSE)) for this repository's own code. The core (the `yorishiro` submodule) and the
+packaged app carry their own licences: see the core's `NOTICE`; a package has them in `licenses/`.
