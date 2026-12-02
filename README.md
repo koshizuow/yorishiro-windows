@@ -45,4 +45,5 @@ tools/package.sh target/win v0.1.9-w1
 tools/publish.sh v0.1.9-w1 target/release/yorishiro-v0.1.9-w1-x86_64.zip notes.md
 ```
 
-`publish.sh` needs a Forgejo token with repository read and write in `~/.config/forgejo/token`.
+`publish.sh` reads `FORGEJO_URL` and `FORGEJO_TOKEN_FILE` (a token with repository read and write) from the
+environment or from `local.env` at the repository's root, which is not in git.

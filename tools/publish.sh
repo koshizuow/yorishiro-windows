@@ -5,15 +5,17 @@
 #   git tag -a v0.1.9-w1 -m "..." && git push origin v0.1.9-w1
 #   tools/package.sh target/win v0.1.9-w1
 #   tools/publish.sh v0.1.9-w1 target/release/yorishiro-v0.1.9-w1-x86_64.zip [notes.md]
-# FORGEJO_TOKEN_FILE: a token with repository read and write (default ~/.config/forgejo/token).
-# FORGEJO_URL (default http://forgejo.example:3000), FORGEJO_REPO (default koshizu/yorishiro-windows).
+# FORGEJO_URL (the Forgejo's address), FORGEJO_TOKEN_FILE (a token with repository read and write), FORGEJO_REPO
+# (default koshizu/yorishiro-windows): from the environment or local.env beside the repository's root (not in git).
 set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+[ -f "$ROOT/local.env" ] && { set -a; . "$ROOT/local.env"; set +a; }
 TAG=${1:?usage: publish.sh <tag> <zip> [notes.md]}
 ZIP=${2:?usage: publish.sh <tag> <zip> [notes.md]}
 NOTES=${3:-}
-URL=${FORGEJO_URL:-http://forgejo.example:3000}
+URL=${FORGEJO_URL:?set FORGEJO_URL (local.env)}
 REPO=${FORGEJO_REPO:-koshizu/yorishiro-windows}
-TOKEN=$(cat "${FORGEJO_TOKEN_FILE:-$HOME/.config/forgejo/token}")
+TOKEN=$(cat "${FORGEJO_TOKEN_FILE:?set FORGEJO_TOKEN_FILE (local.env)}")
 API=$URL/api/v1/repos/$REPO
 [ -f "$ZIP" ] || { echo "no $ZIP"; exit 1; }
 api() { curl -sS -f -H "Authorization: token $TOKEN" "$@"; }
