@@ -60,11 +60,30 @@ cp "$LIN/core/release/libkatashiro_gd.so" "$A/katashiro/lib/libkatashiro_gd.rele
 cp "$LIN/keylogger/release/libgd_keylogger.so" "$A/keylogger/lib/libgd_keylogger.release.x86_64.so"
 cp "$LIN/keylogger/release/libgd_keylogger.so" "$A/keylogger/lib/libgd_keylogger.debug.x86_64.so"
 cp "$LIN/core/release/libyorishiro_tracking_gd.so" "$A/yorishiro_tracking/lib/libyorishiro_tracking_gd.x86_64.so"
-# the tracking models beside the app folder (the tracker looks in <app dir>/models): MODELS, default the core's
-# models/ in a checkout next to this one (they are not in git; a core release's models-v1 tarball has them)
-MODELS=${MODELS:-$ROOT/../yorishiro/models}
-[ -d "$MODELS/mediapipe" ] || { echo "no tracking models in $MODELS (set MODELS)"; exit 1; }
-rsync -a --delete --exclude research "$MODELS/" "$ROOT/target/models/"
+# the tracking models beside the app folder (the tracker looks in <app dir>/models): the set the core submodule names
+# in models/RELEASE (a release of github.com/koshizuow/models and its tar.gz's SHA-256), downloaded once into
+# MODELS_CACHE (put the tar.gz there to build offline), plus the files the core keeps in git; every file checked
+# against the submodule's models/SHA256SUMS. Cores before models/RELEASE (v0.1.9.1.1 and older) used
+# yorishiro-tracking-v1 (then the core's own release models-v1, the same tar.gz).
+if [ -f "$CORE/models/RELEASE" ]; then
+	read -r SET SUM < <(grep -v '^#' "$CORE/models/RELEASE")
+else
+	SET=yorishiro-tracking-v1 SUM=767360f4d0b727f872a2c6c776cb3ebe258860524a628a662ca46674e97c9c74
+fi
+MODELS_CACHE=${MODELS_CACHE:-$HOME/.cache/yorishiro-models}
+TGZ=$MODELS_CACHE/$SET.tar.gz
+if [ ! -f "$TGZ" ]; then
+	mkdir -p "$MODELS_CACHE"
+	curl -sSfL "https://github.com/koshizuow/models/releases/download/$SET/$SET.tar.gz" -o "$TGZ.part"
+	mv "$TGZ.part" "$TGZ"
+fi
+echo "$SUM  $TGZ" | sha256sum -c --quiet || { echo "$TGZ is not $SET"; exit 1; }
+rm -rf "$ROOT/target/models" && mkdir -p "$ROOT/target/models"
+tar xzf "$TGZ" -C "$ROOT/target/models"
+for f in README.md SHA256SUMS $(awk '{print $2}' "$CORE/models/SHA256SUMS"); do
+	[ -f "$ROOT/target/models/$f" ] || (cd "$CORE/models" && cp --parents "$f" "$ROOT/target/models/")
+done
+(cd "$ROOT/target/models" && sha256sum -c --quiet SHA256SUMS) || { echo "the models do not match the core's SHA256SUMS"; exit 1; }
 # Direct3D 12 (Spout's GPU path needs it), in project.godot itself: the export leaves override.cfg out of the .pck, so
 # v0.1.9.1-w1 and earlier ran on Vulkan
 rm -f "$APP/override.cfg"
