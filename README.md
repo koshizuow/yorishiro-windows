@@ -36,14 +36,5 @@ the submodule, rebuild and test.
 
 ## Releases
 
-Packaged builds go up as releases on our Forgejo (private), tagged `v<core version>-w<n>` (`v0.1.9-w1`, the next
-Windows-only change `v0.1.9-w2`); a release's tag is never moved:
-
-```sh
-git tag -a v0.1.9-w1 -m "..." && git push origin v0.1.9-w1
-tools/package.sh target/win v0.1.9-w1
-tools/publish.sh v0.1.9-w1 target/release/yorishiro-v0.1.9-w1-x86_64.zip notes.md
-```
-
-`publish.sh` reads `FORGEJO_URL` and `FORGEJO_TOKEN_FILE` (a token with repository read and write) from the
-environment or from `local.env` at the repository's root, which is not in git.
+None: this repository builds the app for our own machines and is not released or supported. Internal builds are
+tagged `v<core version>-w<n>` (`v0.1.9-w1`, the next Windows-only change `v0.1.9-w2`); a tag is never moved.
